@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>授業用ミニロトシミュレーター (1〜16から4個)</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif;
+            background-color: #f5f6fa;
+            margin: 0;
+            padding: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 3px 30px 30px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2980b9;
+            font-size: 24px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        .rule-box {
+            background-color: #e8f4f8;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+            text-align: left;
+        }
+        .btn-draw {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        .btn-draw:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+        .btn-draw:active {
+            transform: translateY(1px);
+        }
+        .ball-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            min-height: 75px;
+        }
+        .ball {
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle at 30% 30%, #ff9f43, #ee5253);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            animation: bounce 0.4s ease-out;
+        }
+        .ball.bonus {
+            background: radial-gradient(circle at 30% 30%, #54a0ff, #2e86de);
+        }
+        @keyframes bounce {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .history-box {
+            margin-top: 30px;
+            text-align: left;
+            border-top: 1px solid #dee2e6;
+            padding-top: 20px;
+        }
+        .history-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        .history-item {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            font-family: monospace;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .clear-btn {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            float: right;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 授業用ミニロト・シミュレーター</h1>
+    
+    <div class="rule-box">
+        <strong>【今回のルール】</strong><br>
+        ・対象数字：<b>01 〜 16</b><br>
+        ・本数字：<b>4個</b> ／ ボーナス数字：<b>1個</b><br>
+        ・総組合せ数：<b>1,820通り</b> (1等確率: 1/1820)
+    </div>
+
+    <button class="btn-draw" onclick="drawNumbers()">本日の抽選を行う</button>
+
+    <div class="ball-container" id="ballContainer">
+        </div>
+
+    <div class="history-box">
+        <button class="clear-btn" onclick="clearHistory()">履歴クリア</button>
+        <div class="history-title">【抽選履歴（最新5回分）】</div>
+        <div id="historyContainer"></div>
+    </div>
+</div>
+
+<script>
+    let historyLog = [];
+
+    function drawNumbers() {
+        const container = document.getElementById('ballContainer');
+        container.innerHTML = ''; // 画面をクリア
+
+        // 1〜16の配列を作成
+        let pool = [];
+        for (let i = 1; i <= 16; i++) {
+            pool.push(i);
+        }
+
+        // 5個の数字をランダムに抽出（4個が本数字、1個がボーナス）
+        let selected = [];
+        for (let i = 0; i < 5; i++) {
+            const randomIndex = Math.floor(Math.random() * pool.length);
+            selected.push(pool.splice(randomIndex, 1)[0]);
+        }
+
+        // 最初の4個（本数字）を昇順にソート
+        let mainNumbers = selected.slice(0, 4).sort((a, b) => a - b);
+        let bonusNumber = selected[4];
+
+        // 本数字のボールを画面に表示
+        mainNumbers.forEach((num, index) => {
+            setTimeout(() => {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                ball.innerText = String(num).padStart(2, '0');
+                container.appendChild(ball);
+            }, index * 400); // 0.4秒刻みで1個ずつ出現させる演出
+        });
+
+        // ボーナス数字のボールを表示
+        setTimeout(() => {
+            const label = document.createElement('div');
+            label.style.alignSelf = 'center';
+            label.style.fontWeight = 'bold';
+            label.style.color = '#2e86de';
+            label.style.margin = '0 5px';
+            label.innerText = '＋';
+            container.appendChild(label);
+
+            const ball = document.createElement('div');
+            ball.className = 'ball bonus';
+            ball.innerText = String(bonusNumber).padStart(2, '0');
+            container.appendChild(ball);
+
+            // 履歴に追加
+            addHistory(mainNumbers, bonusNumber);
+        }, 4 * 400 + 200);
+    }
+
+    function addHistory(main, bonus) {
+        const historyContainer = document.getElementById('historyContainer');
+        
+        const mainStr = main.map(n => String(n).padStart(2, '0')).join(', ');
+        const bonusStr = String(bonus).padStart(2, '0');
+        const time = new Date().toLocaleTimeString();
+
+        const itemText = `第${historyLog.length + 1}回 (${time}) ➔ 本数字: [ ${mainStr} ]  ボーナス: [ ${bonusStr} ]`;
+        historyLog.unshift(itemText); // 先頭に追加
+
+        // 表示を更新（最新5回分のみ保持）
+        historyContainer.innerHTML = historyLog.slice(0, 5).map(item => `<div class="history-item">${item}</div>`).join('');
+    }
+
+    function clearHistory() {
+        historyLog = [];
+        document.getElementById('historyContainer').innerHTML = '';
+    }
+</script>
+
+</body>
+</html>
